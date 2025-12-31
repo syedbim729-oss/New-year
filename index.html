@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    overflow: hidden;
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.center {
+    position: absolute;
+    width: 100%;
+    top: 45%;
+    transform: translateY(-50%);
+    text-align: center;
+}
+
+.year {
+    font-size: 64px;
+    letter-spacing: 5px;
+}
+
+.countdown {
+    font-size: 42px;
+    margin-top: 15px;
+    letter-spacing: 4px;
+}
+
+.happy {
+    display: none;
+    font-size: 58px;
+    animation: pop 1.5s ease forwards, glow 2s infinite alternate;
+}
+
+.name {
+    position: fixed;
+    bottom: 20px;
+    right: 25px;
+    font-size: 18px;
+    opacity: 0.7;
+    letter-spacing: 2px;
+    animation: glow 3s infinite alternate;
+}
+
+.share-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 25px;
+    padding: 10px 18px;
+    border: 1px solid white;
+    background: transparent;
+    color: white;
+    border-radius: 30px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.share-btn:hover {
+    background: white;
+    color: black;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px white; }
+    to { text-shadow: 0 0 35px white; }
+}
+
+@keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="space"></canvas>
+
+<div class="center">
+    <div id="yearText" class="year">2025</div>
+    <div id="countdown" class="countdown"></div>
+    <div id="happyText" class="happy">🎆 HAPPY NEW YEAR 2026 🎆</div>
+</div>
+
+<div class="name">— Goutham</div>
+<button class="share-btn" onclick="sharePage()">Share 🎉</button>
+
+<script>
+/* ===== CANVAS ===== */
+const canvas = document.getElementById("space");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+window.onresize = () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+};
+
+/* ===== STARS ===== */
+let stars = [];
+for (let i = 0; i < 200; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3
+    });
+}
+
+/* ===== METEORS ===== */
+let meteors = [];
+setInterval(() => {
+    meteors.push({
+        x: Math.random() * canvas.width,
+        y: 0,
+        vx: 6,
+        vy: 10,
+        life: 0
+    });
+}, 2500);
+
+/* ===== FIREWORKS ===== */
+let fireworks = [];
+function firework() {
+    for (let i = 0; i < 90; i++) {
+        fireworks.push({
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            vx: Math.cos(i) * Math.random() * 6,
+            vy: Math.sin(i) * Math.random() * 6,
+            life: 100
+        });
+    }
+}
+
+/* ===== ANIMATE ===== */
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "white";
+    stars.forEach(s => {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0) s.x = canvas.width;
+        if (s.y < 0) s.y = canvas.height;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    meteors.forEach((m, i) => {
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - 20, m.y - 40);
+        ctx.strokeStyle = "white";
+        ctx.stroke();
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life++;
+        if (m.life > 60) meteors.splice(i, 1);
+    });
+
+    fireworks.forEach((f, i) => {
+        ctx.fillRect(f.x, f.y, 2, 2);
+        f.x += f.vx;
+        f.y += f.vy;
+        f.life--;
+        if (f.life <= 0) fireworks.splice(i, 1);
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== IST COUNTDOWN ===== */
+function getIST() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utc + 5.5 * 3600000);
+}
+
+const target = new Date("2026-01-01T00:00:00");
+
+function updateCountdown() {
+    const now = getIST();
+    const diff = target - now;
+
+    if (diff <= 0) {
+        document.getElementById("countdown").style.display = "none";
+        document.getElementById("yearText").style.display = "none";
+        document.getElementById("happyText").style.display = "block";
+        firework();
+        setInterval(firework, 1200);
+        return;
+    }
+
+    const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+
+    document.getElementById("countdown").innerText = `${h}:${m}:${s}`;
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+/* ===== SHARE ===== */
+function sharePage() {
+    const url = window.location.href;
+    const text = "🎆 Happy New Year 2026 🎆 Check this out!";
+
+    if (navigator.share) {
+        navigator.share({ title: "Happy New Year", text, url });
+    } else {
+        navigator.clipboard.writeText(url);
+        alert("Link copied! Share it 🎉");
+    }
+}
+</script>
+
+</body>
+</html>
